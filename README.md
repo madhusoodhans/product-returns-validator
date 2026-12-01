@@ -97,14 +97,12 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 
 ./start_server.sh                 # http://127.0.0.1:8602 (--bg: background, log in logs/server.log)
-deploy/smoke_test.sh              # health, then three sample conversations through the HTTP API (--all: all 19)
 ```
 
 The server needs no key: each visitor enters their own vllm-sr key in the page (a dialog opens on first visit; the
 demos landing page can hand it over as `#key=` in the URL fragment). The key stays in that browser tab's
 `sessionStorage` and in the server's memory for that visitor only; every model call of their chats uses it. Until a
 key works, messages, photos and samples are disabled. Details: [docs/API.md](docs/API.md) "API key".
-`deploy/smoke_test.sh` sends a key the same way, from `VLLM_SR_API_KEY` or `~/.vllm-sr-key`.
 
 It listens on 127.0.0.1 only; from a laptop use `ssh -L 8602:localhost:8602 user@server`.
 
@@ -194,11 +192,10 @@ Each page load starts its own chat, identified by a random UUID. Chats live in m
 
 ## Hugging Face Space
 
-`Dockerfile` packages the demo server, the data and the built page (port 7860, `PLAY_ALL=0`, `TRUST_PROXY=1`); the
-Space card is [deploy/space/README.md](deploy/space/README.md).
+`Dockerfile` packages the demo server, the data and the built page (port 7860, `PLAY_ALL=0`, `TRUST_PROXY=1`).
 
-1. Create a Space with the Docker SDK and push `Dockerfile`, `requirements.txt`, `app/`, `data/`, `web/` and the
-   Space card as `README.md`.
+1. Create a Space with the Docker SDK and push `Dockerfile`, `requirements.txt`, `app/`, `data/`, `web/`, with a
+   `README.md` whose front matter sets `sdk: docker` and `app_port: 7860`.
 2. No secret is needed: visitors enter their own key. Optional variables: `LANDING_URL`, `MODEL_SLOTS`, the model
    names. If you want visitors to try it without a key, add `VLLM_SR_API_KEY` **as a secret**, never as a variable
    (secrets are not shown in the Space's files or to visitors); every visitor's calls then count on that key.
@@ -239,7 +236,6 @@ ui/         UI source (React 19, Arc components, Vite); `npm run build` writes w
 docs/       API.md (HTTP and SSE contract), UI.md (the page), demo-chat.gif
 data/       customer, orders, policies, FAQ, sample conversations, Vela's questions; samples/ photos, raw/ sources,
             complaints/ labels
-deploy/     smoke test, space/ (Space card)
 bench/      probes, scenario and regression runs, stub API and load test
 tests/      tests without models
 results/    raw results behind the numbers below

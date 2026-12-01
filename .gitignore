@@ -11,10 +11,6 @@ ui/node_modules
 logs/
 *.log
 
-# Router state created by deploy/up.sh (vllm-sr writes its runtime config, logs and model cache here)
-deploy/.vllm-sr/
-deploy/models/
-deploy/.state
 
 # Working notes, UI review screenshots and superseded result files (kept locally only)
 PLAN.md

@@ -10,7 +10,6 @@ bench/
 tests/
 results/
 docs/
-deploy/
 data/raw/
 data/complaints/
 data/test/
