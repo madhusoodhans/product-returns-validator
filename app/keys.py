@@ -180,10 +180,21 @@ def validate(key, base=None):
              (f"{base}/v1/chat/completions", {"model": CHECK_LLM_MODEL, "max_tokens": 1,
                                               "messages": [{"role": "user", "content": "Say OK"}]})]
     for url, body in calls:
-        try:
-            r = requests.post(url, json=body, headers=auth, timeout=CHECK_TIMEOUT)
-        except requests.RequestException:
-            return False, "unreachable", message("unreachable")
+        r = None
+        for attempt in (1, 2):   # one retry after a passing gateway error or a dropped connection
+            if r is not None:
+                r.close()
+            try:
+                r = requests.post(url, json=body, headers=auth, timeout=CHECK_TIMEOUT)
+            except requests.RequestException:
+                r = None
+                if attempt == 1:
+                    time.sleep(1)
+                    continue
+                return False, "unreachable", message("unreachable")
+            if r.status_code not in (502, 503, 504) or attempt == 2:
+                break
+            time.sleep(1)
         with r:
             if r.status_code >= 400:
                 code, retry = classify(r)
