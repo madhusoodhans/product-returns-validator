@@ -27,3 +27,5 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+# Leftover local files from the removed deploy/ scripts
+deploy/
